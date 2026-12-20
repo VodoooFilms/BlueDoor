@@ -13,6 +13,7 @@ TARGET = os.environ.get("BLUEDOOR_NOTICE_TARGET", "aarch64-apple-darwin")
 
 LICENSE_FALLBACKS = {
     "alloc-stdlib": "alloc-stdlib",
+    "bitcoin_hashes": "bitcoin_hashes",
     "block2": "objc2",
     "defmt-parser": "defmt",
     "dispatch2": "objc2",
