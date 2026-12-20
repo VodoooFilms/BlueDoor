@@ -28,11 +28,11 @@
     "eval:pii": "cargo test --locked --manifest-path src-tauri/Cargo.toml --lib adversarial_pii_eval -- --ignored --nocapture"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.0.0"
+    "@tauri-apps/api": "^2.13.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
-    "@tauri-apps/cli": "^2.0.0",
+    "@tauri-apps/cli": "^2.13.1",
     "playwright": "1.63.0",
     "svelte": "^5.57.0",
     "svelte-check": "^4.7.6",
