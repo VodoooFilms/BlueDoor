@@ -616,10 +616,19 @@ mod portability_tests {
             assert!(a.size > 1_000_000);
         }
         // Parakeet se sirve desde un repo propio, pero también pineado por commit.
-        for (_, _, _, file) in PARAKEET_MODELS.iter() {
+        // Los modelos Vosk de audio usan el archivo versionado de alphacephei.
+        for (id, _, _, file) in PARAKEET_MODELS.iter() {
             let a = asset_for_path(std::path::Path::new(file)).unwrap();
-            assert!(a.url.starts_with("https://huggingface.co/"));
-            assert!(!a.url.contains("/main/"), "URL sin pinear: {}", a.url);
+            if id.starts_with("vosk-") {
+                assert!(
+                    a.url.starts_with("https://alphacephei.com/vosk/models/"),
+                    "URL Vosk inesperada: {}",
+                    a.url
+                );
+            } else {
+                assert!(a.url.starts_with("https://huggingface.co/"));
+                assert!(!a.url.contains("/main/"), "URL sin pinear: {}", a.url);
+            }
             assert_eq!(a.sha256.len(), 64);
             assert!(a.size > 1_000_000);
         }
