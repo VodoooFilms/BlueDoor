@@ -11,7 +11,11 @@ working fdroiddata build recipe. `Builds` remains empty until a public source
 revision and a tested Linux build are available. Do not claim reproducibility
 from a single successful macOS build.
 
-Identity: `com.bluedoor.desktop` (unchanged). Version 0.5.7, versionCode 5007.
+Identity: `com.bluedoor.desktop` (unchanged). Version 0.5.13, versionCode 5013.
+The 0.5.13 preview adds on-demand Vosk Small Spanish/English models and
+the Apache-2.0 `vosk-android` runtime for local audio transcription; this
+does not change the F-Droid blockers above (ML Kit OCR/barcode and the
+remaining reproducibility and license work still apply).
 Code formula: major × 1,000,000 + minor × 1,000 + patch. Every shipped update
 must increase it. Names and descriptions live under `metadata/{en-US,es-ES}`.
 Launcher assets live in `src-tauri/gen/android/app/src/main/res/mipmap-*`;
