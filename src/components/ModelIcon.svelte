@@ -2,7 +2,7 @@
   import Icon from "./Icon.svelte";
   let { kind }: { kind: "speech" | "privacy" | "speakers" } = $props();
 </script>
-<span class="model-icon" class:speech={kind === "speech"} class:privacy={kind === "privacy"} class:speakers={kind === "speakers"} aria-hidden="true">
+<span class={["model-icon", kind === "speech" && "speech", kind === "privacy" && "privacy", kind === "speakers" && "speakers"]} aria-hidden="true">
   <Icon name={kind} size={30} />
 </span>
 <style>

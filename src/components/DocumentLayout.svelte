@@ -256,7 +256,7 @@
           {#if editable && session.analyzed}
             {#each preview.blocks ?? [] as item}
               {#if item.page === number}
-                <button class="alias-zone text-zone" class:selected={selectedBlock === item.id}
+                <button class={["alias-zone text-zone", selectedBlock === item.id && "selected"]}
                   aria-label={`${p("Editar texto")} ${item.id + 1}, ${p("Página")} ${number + 1}`}
                   title={htmlToPlain(item.html)} disabled={busy || loading || dirty || leaving}
                   style:left={`${item.rect[0]}px`} style:top={`${item.rect[1]}px`}
@@ -280,7 +280,7 @@
             {/if}
           {/if}
           {#each (editable && session.analyzed ? preview.redactions.filter(area => area.page === number) : []) as area}
-            <button class="alias-zone" class:selected={selectedRegion === regionKey(area)} data-alias-region={regionKey(area)}
+            <button class={["alias-zone", selectedRegion === regionKey(area) && "selected"]} data-alias-region={regionKey(area)}
               aria-label={`${p("Editar alias")} ${entities[area.entityIndex]?.alias ?? area.alias}, ${p("Página")} ${number + 1}`}
               title={entities[area.entityIndex]?.alias ?? area.alias}
               style:left={`${area.rect[0]}px`} style:top={`${area.rect[1]}px`} style:width={`${area.rect[2]}px`} style:height={`${area.rect[3]}px`}
@@ -296,7 +296,7 @@
 
 <svelte:window onkeydown={exitKey} onpointerdown={outsideParagraph} onclick={outsideParagraph} />
 
-<section bind:this={layoutRoot} use:pinchDocument={{ getZoom: () => zoom, setZoom: value => { fitWidth = false; zoom = value; } }} class="layout-view" aria-label={p("Documento con formato original")}>
+<section bind:this={layoutRoot} {@attach pinchDocument({ getZoom: () => zoom, setZoom: value => { fitWidth = false; zoom = value; } })} class="layout-view" aria-label={p("Documento con formato original")}>
   <SaveNotice sequence={saveSequence} />
 
   <Feedback autoDismissMs={5000} kind="status" message={preview?.unlabeledAliases?.length ? p("Espacios pequeños, datos protegidos. Consulta sus etiquetas en el mapa privado.") : ""} />

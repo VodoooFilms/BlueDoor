@@ -5,7 +5,7 @@
     message: string; kind?: "error" | "status"; className?: string; onDismiss?: () => void;
   } = $props();
 </script>
-<div class="feedback-message {className}" class:feedback-error={kind === "error"} role={kind === "error" ? "alert" : "status"} aria-atomic="true">
+<div class={["feedback-message", className, kind === "error" && "feedback-error"]} role={kind === "error" ? "alert" : "status"} aria-atomic="true">
   <div class="feedback-copy">{#each message.split("\n") as line}<p>{line}</p>{/each}</div>
   {#if onDismiss}<button aria-label={p("Cerrar aviso")} title={p("Cerrar aviso")} onclick={onDismiss}><Icon name="close" size={18} /><span>{p("Cerrar aviso")}</span></button>{/if}
 </div>

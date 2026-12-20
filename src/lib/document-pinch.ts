@@ -1,7 +1,8 @@
 import { tick } from "svelte";
 
 // Two fingers zoom the document rather than the WebView and its controls.
-export function pinchDocument(root: HTMLElement, options: { getZoom: () => number; setZoom: (zoom: number) => void; viewerSelector?: string; pageSelector?: string }) {
+export function pinchDocument(options: { getZoom: () => number; setZoom: (zoom: number) => void; viewerSelector?: string; pageSelector?: string }) {
+  return (root: HTMLElement) => {
   let gesture: { viewer: HTMLElement; page: HTMLElement; distance: number; zoom: number; x: number; y: number } | null = null;
   let frame = 0;
   let pending: { zoom: number; x: number; y: number } | null = null;
@@ -50,9 +51,10 @@ export function pinchDocument(root: HTMLElement, options: { getZoom: () => numbe
   root.addEventListener("touchmove", move, { passive: false });
   root.addEventListener("touchend", end);
   root.addEventListener("touchcancel", end);
-  return { destroy() {
+  return () => {
     cancelAnimationFrame(frame);
     root.removeEventListener("touchstart", start); root.removeEventListener("touchmove", move);
     root.removeEventListener("touchend", end); root.removeEventListener("touchcancel", end);
-  } };
+  };
+  };
 }

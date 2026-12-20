@@ -466,14 +466,14 @@
     <div class="model-choices" role="group" aria-label={t.langLabel === "ES" ? "Modelos disponibles" : "Available models"}>
       {#if menu === "stt"}
         {#each [...STT_OPTIONS].sort((a, b) => modelBytes(a.size) - modelBytes(b.size)) as option (option.id)}
-          <button class="model-choice" class:selected={option.id === sttCurrent.id} aria-pressed={option.id === sttCurrent.id} disabled={busy} onclick={() => pickStt(option.id)}>
+          <button class={["model-choice", option.id === sttCurrent.id && "selected"]} aria-pressed={option.id === sttCurrent.id} disabled={busy} onclick={() => pickStt(option.id)}>
             <span class="choice-copy"><strong>{option.family === "whisper" ? `Whisper ${option.label}` : option.label}</strong><span>{option.size} · {option.family === "whisper" ? "Whisper" : "NVIDIA Parakeet"}</span></span>
             {#if option.id === sttCurrent.id}<Icon name="check" size={20} />{/if}
           </button>
         {/each}
       {:else}
         {#each privacyOptions as option (option.id)}
-          <button class="model-choice" class:selected={option.id === privacySelected} aria-pressed={option.id === privacySelected} disabled={busy} onclick={() => pickPrivacy(option.id)}>
+          <button class={["model-choice", option.id === privacySelected && "selected"]} aria-pressed={option.id === privacySelected} disabled={busy} onclick={() => pickPrivacy(option.id)}>
             <ModelFamilyIcon modelId={option.id} />
             <span class="choice-copy"><strong title={option.name}>{option.name}</strong><span>{option.size}</span></span>
             {#if option.id === privacySelected}<Icon name="check" size={20} />{/if}

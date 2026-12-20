@@ -513,15 +513,15 @@
     {/if}
     <div class="nav-right">
       <div class="nav-row">
-        <button class="nav-models" class:nav-active={workflow === "private" && !privateEditVisible} onclick={goPrivate} disabled={recorderBusy || importing || privacyBusy || modelsBusy}><Icon name="document" /><span>{p("Documentos")}</span></button>
-        {#if !mobile}<button class="nav-models" class:nav-active={workflow === "audio" && !showModels && !activeTranscript} id="recordToggle" onclick={goHome} disabled={recorderBusy || importing || privacyBusy || modelsBusy} title={recorderBusy || importing ? t.navigationBlocked : t.recordNav}><Icon name="audio" /><span>{p("Audio")}</span></button>{/if}
-        <button class="nav-models" class:nav-active={(workflow === "private" && privateEditVisible) || (!showModels && workflow === "audio" && !!activeTranscript)} id="editToggle" onclick={goEdit} disabled={recorderBusy || importing || privacyBusy || modelsBusy || (workflow === "private" ? !privateTranscript : !privateTranscript && !editTranscript)} title={recorderBusy || importing ? t.navigationBlocked : t.editNav}><Icon name="edit" /><span>{t.editNav}</span></button>
-        {#if mobile}<button class="nav-models" class:nav-active={showModels} onclick={openModels} disabled={recorderBusy || importing || privacyBusy || modelsBusy}><Icon name="install-mobile" /><span>{t.langLabel === "ES" ? "Modelos" : "Models"}</span></button>{:else}<button class="nav-models" class:nav-active={workflow === "vault"} onclick={goVault} disabled={recorderBusy || importing || privacyBusy || modelsBusy} title="Vault · Cifrado local"><Icon name="vault" /><span>Vault</span></button>{/if}
+        <button class={["nav-models", workflow === "private" && !privateEditVisible && "nav-active"]} onclick={goPrivate} disabled={recorderBusy || importing || privacyBusy || modelsBusy}><Icon name="document" /><span>{p("Documentos")}</span></button>
+        {#if !mobile}<button class={["nav-models", workflow === "audio" && !showModels && !activeTranscript && "nav-active"]} id="recordToggle" onclick={goHome} disabled={recorderBusy || importing || privacyBusy || modelsBusy} title={recorderBusy || importing ? t.navigationBlocked : t.recordNav}><Icon name="audio" /><span>{p("Audio")}</span></button>{/if}
+        <button class={["nav-models", ((workflow === "private" && privateEditVisible) || (!showModels && workflow === "audio" && !!activeTranscript)) && "nav-active"]} id="editToggle" onclick={goEdit} disabled={recorderBusy || importing || privacyBusy || modelsBusy || (workflow === "private" ? !privateTranscript : !privateTranscript && !editTranscript)} title={recorderBusy || importing ? t.navigationBlocked : t.editNav}><Icon name="edit" /><span>{t.editNav}</span></button>
+        {#if mobile}<button class={["nav-models", showModels && "nav-active"]} onclick={openModels} disabled={recorderBusy || importing || privacyBusy || modelsBusy}><Icon name="install-mobile" /><span>{t.langLabel === "ES" ? "Modelos" : "Models"}</span></button>{:else}<button class={["nav-models", workflow === "vault" && "nav-active"]} onclick={goVault} disabled={recorderBusy || importing || privacyBusy || modelsBusy} title="Vault · Cifrado local"><Icon name="vault" /><span>Vault</span></button>{/if}
         <details class="settings-menu" bind:this={settingsEl}>
           <summary><Icon name="settings" /><span>{p("Ajustes")}</span></summary>
           <div class="settings-popover">
             {#if mobile}<button onclick={() => { settingsEl.open = false; goVault(); }} disabled={privacyBusy || modelsBusy}><Icon name="vault" /><span>Vault</span></button>{/if}
-            <button id="modelsToggle" class:nav-active={showModels && workflow !== "private"} onclick={() => { settingsEl.open = false; openModels(); }} disabled={recorderBusy || importing || privacyBusy || modelsBusy}><Icon name={mobile ? "install-mobile" : "download"} /><span class="settings-label">{t.modelsTitle}</span></button>
+            <button id="modelsToggle" class={{ "nav-active": showModels && workflow !== "private" }} onclick={() => { settingsEl.open = false; openModels(); }} disabled={recorderBusy || importing || privacyBusy || modelsBusy}><Icon name={mobile ? "install-mobile" : "download"} /><span class="settings-label">{t.modelsTitle}</span></button>
             <button id="languageToggle" aria-label={t.switchLanguage} onclick={() => { settingsEl.open=false; toggle(); }}><Icon name="globe" /><span class="settings-label">{p("Idioma")}</span><span class="settings-value">{t.langLabel === "ES" ? "Español" : "English"}</span></button>
             <hr />
             {#if !mobile}<button id="fullscreenToggle" onclick={() => { settingsEl.open=false; toggleFullScreen(); }}><Icon name="expand" /><span class="settings-label">{p(fullScreen ? "Salir de pantalla completa" : "Pantalla completa")}</span></button>{/if}
@@ -538,7 +538,7 @@
   <Feedback message={hydrated ? storageError : ""} className="storage-error" />
   <Feedback message={importError} className="app-toast" onDismiss={() => importError = ""} />
 
-  <div class="privacy-container" class:hidden={workflow !== "private"} use:enterView={workflow}>
+  <div class={["privacy-container", workflow !== "private" && "hidden"]} {@attach enterView(workflow)}>
     <PrivateAI onMissingModel={() => { privacyModelRequired = true; workflow = "audio"; showModels = true; firstRun = false; }} active={workflow === "private"} editing={privateEditVisible} comparisonRequest={privateComparisonRequest} externalSession={privateSession} textTranscript={privateTranscript} onSaveText={savePrivateEdit} onTextDirty={(dirty, save) => { editorDirty = dirty; editorSave = save; }} onConfirmReview={confirmPrivateReview} onValidateExport={validatePrivateExport} onSessionChange={receivePrivateSession} onEdit={() => requestNavigation(() => { workflow = "private"; privateEditVisible = true; showModels = false; })} onBusyChange={(busy) => (privacyBusy = busy)} />
   </div>
 
@@ -549,7 +549,7 @@
   {/if}
 
   {#if workflow === "audio"}
-  <div class="audio-container" use:enterView={`${showModels}:${activeTranscript?.id ?? "record"}`}>
+  <div class="audio-container" {@attach enterView(`${showModels}:${activeTranscript?.id ?? "record"}`)}>
   {#if !hydrated}
     <section class="boot-error" role="alert">
       <strong>{t.startupError}</strong>

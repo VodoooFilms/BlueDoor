@@ -670,7 +670,7 @@
 
 <svelte:window onpointerdown={onGlobalPointerDown} onkeydown={onUndoKeydown} />
 
-<section class="viewer" class:private-document={privateDocument} class:embedded class:page-editor={!!pageSurface}>
+<section class={["viewer", privateDocument && "private-document", "embedded", !!pageSurface && "page-editor"]}>
   {#if !embedded}<SaveNotice sequence={saveSequence} />{/if}
   {#if !embedded && !privateDocument}<div class="viewer-head">
     {#if !pageSurface}<div class="head-copy">
@@ -746,13 +746,13 @@
     <fieldset class="format-controls style-controls" disabled={!surfaceActive}>
       <span class="tb-sep"></span>
       <div class="tb-styles" role="group" aria-label={t.boldLabel}>
-        <button class="tb-btn" class:active={selBold} title={t.boldLabel} aria-label={t.boldLabel} onmousedown={(e) => e.preventDefault()} onclick={() => applyFormat("bold")}>
+        <button class={["tb-btn", selBold && "active"]} title={t.boldLabel} aria-label={t.boldLabel} onmousedown={(e) => e.preventDefault()} onclick={() => applyFormat("bold")}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4h5a3 3 0 0 1 0 6H6zM6 10h6a3 3 0 0 1 0 6H6z"></path></svg>
         </button>
-        <button class="tb-btn" class:active={selItalic} title={t.italicLabel} aria-label={t.italicLabel} onmousedown={(e) => e.preventDefault()} onclick={() => applyFormat("italic")}>
+        <button class={["tb-btn", selItalic && "active"]} title={t.italicLabel} aria-label={t.italicLabel} onmousedown={(e) => e.preventDefault()} onclick={() => applyFormat("italic")}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 4l2 12M12.5 4H7M13 16h-5.5"></path></svg>
         </button>
-        <button class="tb-btn" class:active={selUnderline} title={t.underlineLabel} aria-label={t.underlineLabel} onmousedown={(e) => e.preventDefault()} onclick={() => applyFormat("underline")}>
+        <button class={["tb-btn", selUnderline && "active"]} title={t.underlineLabel} aria-label={t.underlineLabel} onmousedown={(e) => e.preventDefault()} onclick={() => applyFormat("underline")}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v6a4 4 0 0 0 8 0V4"></path><path d="M5 16.5h10"></path></svg>
         </button>
       </div>
@@ -768,13 +768,13 @@
       </div>
       <span class="tb-sep"></span>
       <div class="tb-align" role="group" aria-label={t.alignLabel}>
-        <button class="tb-btn" class:active={docFormat.align === "left"} title={t.alignLeft} aria-label={t.alignLeft} onclick={() => { if (inEditorSelection()) applyFormat("justifyLeft"); else setDocFormat({ align: "left" }); }}>
+        <button class={["tb-btn", docFormat.align === "left" && "active"]} title={t.alignLeft} aria-label={t.alignLeft} onclick={() => { if (inEditorSelection()) applyFormat("justifyLeft"); else setDocFormat({ align: "left" }); }}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5h13M3.5 10h8M3.5 15h13"></path></svg>
         </button>
-        <button class="tb-btn" class:active={docFormat.align === "center"} title={t.alignCenter} aria-label={t.alignCenter} onclick={() => { if (inEditorSelection()) applyFormat("justifyCenter"); else setDocFormat({ align: "center" }); }}>
+        <button class={["tb-btn", docFormat.align === "center" && "active"]} title={t.alignCenter} aria-label={t.alignCenter} onclick={() => { if (inEditorSelection()) applyFormat("justifyCenter"); else setDocFormat({ align: "center" }); }}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5h13M6 10h8M3.5 15h13"></path></svg>
         </button>
-        <button class="tb-btn" class:active={docFormat.align === "right"} title={t.alignRight} aria-label={t.alignRight} onclick={() => { if (inEditorSelection()) applyFormat("justifyRight"); else setDocFormat({ align: "right" }); }}>
+        <button class={["tb-btn", docFormat.align === "right" && "active"]} title={t.alignRight} aria-label={t.alignRight} onclick={() => { if (inEditorSelection()) applyFormat("justifyRight"); else setDocFormat({ align: "right" }); }}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5h13M9 10h8M3.5 15h13"></path></svg>
         </button>
       </div>
@@ -796,8 +796,8 @@
         </svg>
         <span class="history-action-label">{t.undo}</span>
       </button>
-      <button class="head-btn" class:copied={copied} onclick={copyToClipboard} disabled={!surfaceActive}>{copied ? t.copied : t.copy}</button>
-      <button class="head-btn save-btn" class:saved={savedCorrection && !externalDirty} onclick={saveCorrection} disabled={!surfaceActive || (savedCorrection && !externalDirty)}>
+      <button class={["head-btn", copied && "copied"]} onclick={copyToClipboard} disabled={!surfaceActive}>{copied ? t.copied : t.copy}</button>
+      <button class={["head-btn save-btn", savedCorrection && !externalDirty && "saved"]} onclick={saveCorrection} disabled={!surfaceActive || (savedCorrection && !externalDirty)}>
         <span class="save-label">
           <span class="save-label-measure" aria-hidden="true">{t.save}</span>
           <span class="save-label-measure" aria-hidden="true">{t.saved}</span>
