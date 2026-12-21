@@ -116,7 +116,7 @@ try {
     await page.locator('.back-btn').click();
     await page.locator('.settings-menu summary').click();
     await page.locator('#modelsToggle').click();
-    await page.locator('.privacy-model-delete').click();
+    await page.locator('.privacy-model-delete').first().click();
     await page.locator('.dialog .danger').click();
     const status = page.locator('.models-feedback [role="status"]');
     await status.waitFor();

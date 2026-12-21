@@ -44,7 +44,8 @@ try {
       const dialog = page.getByRole('dialog', { name: lang === 'es' ? 'Documentación' : 'Documentation', exact: true });
       await dialog.waitFor();
       assert.equal(await page.locator('.blue-import-screen').count(), 1, 'opening documentation keeps the workspace mounted');
-      assert.equal(await dialog.locator('section').count(), 3);
+      assert.equal(await dialog.locator('section').count(), 4);
+      assert.match(await dialog.locator('section').nth(2).innerText(), /Vosk Small/);
       assert.match(await dialog.innerText(), /GLiNER/);
       assert.match(await dialog.innerText(), /Qwen/);
       assert.match(await dialog.innerText(), /VodoooFilms/);

@@ -85,19 +85,21 @@ try {
   assert(await page.locator('.models .list').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'all cards fit at the default native client size');
   assert(Number(await page.locator('.models .download-btn').first().evaluate(el=>getComputedStyle(el).fontWeight))>=600,'primary actions have a stronger weight');
   await page.screenshot({path:'artifacts/bluedoor/04-modelos.png'});
-  await page.locator('.model-picker-trigger').first().click();
+  // Privacy is the first model card; private audio transcription is the second.
+  await page.locator('.model-picker-trigger').nth(1).click();
   await page.locator('dialog.model-picker').waitFor();
   assert(await page.locator('.model-choice').count()>2,'model cards replace the dropdown');
   await page.screenshot({path:'artifacts/bluedoor/04-selector-modelos.png'});
   await page.locator('.model-choice').filter({hasText:'Whisper Small'}).click();
   await page.locator('dialog.model-picker').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>localStorage.getItem('bluedoor-model-stt')),'small');
-  await page.locator('.model-picker-trigger').first().click();
+  await page.locator('.model-picker-trigger').nth(1).click();
   await page.keyboard.press('Escape');
   await page.locator('dialog.model-picker').waitFor({state:'hidden'});
-  await page.waitForFunction(()=>document.activeElement===document.querySelector('.model-picker-trigger'));
-  await page.locator('.model-picker-trigger').nth(1).click();
+  await page.waitForFunction(()=>document.activeElement===document.querySelectorAll('.model-picker-trigger')[1]);
+  await page.locator('.model-picker-trigger').nth(0).click();
   await page.locator('dialog.model-picker').waitFor();
+  assert(await page.locator('.model-choice').filter({hasText:'Qwen3 1.7B'}).count()===1,'privacy picker lists the document model');
   await page.locator('.model-choice').first().click();
   await page.locator('dialog.model-picker').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>localStorage.getItem('bluedoor-privacy-model')),'qwen3-fast');

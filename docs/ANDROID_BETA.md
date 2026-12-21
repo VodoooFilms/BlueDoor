@@ -1,6 +1,6 @@
 # Beta Android
 
-The current public testing preview is [0.5.13, with APK and checksum](https://github.com/VodoooFilms/BlueDoor/releases/tag/v0.5.13-android-preview).
+The current public testing preview is [0.5.13, with APK and checksum](https://github.com/VodoooFilms/BlueDoor/releases/tag/v0.5.13-android-audio-preview).
 It targets ARM64 Android devices and uses the existing local preview certificate.
 It is not a Google Play production release or an F-Droid release. Update an
 existing preview with the same signature without uninstalling.
@@ -9,8 +9,10 @@ existing preview with the same signature without uninstalling.
    release certificate fingerprint against the maintainer's published value.
 2. On Android, open the APK and grant “Install unknown apps” to the browser or
    file manager you used. Install, then turn that permission off again.
-3. Download the desired model explicitly in Models. Qwen, GLiNER Small and
-   GLiNER Multi are independent choices; Qwen does not require GLiNER.
+3. Download the desired model explicitly in Models. For documents, Qwen,
+   GLiNER Small and GLiNER Multi are independent choices; Qwen does not
+   require GLiNER. For local audio transcription, choose Vosk Small Español
+   or Vosk Small English for the language being spoken.
 4. Test with fictional documents first. Review every entity and page before
    sharing an export. Detection is fallible; pseudonymization is not anonymity.
 

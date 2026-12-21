@@ -32,7 +32,7 @@ try {
    if(cmd==='save_transcripts')return;
    if(cmd==='plugin:event|listen')return 1;
    if(cmd==='plugin:event|unlisten')return;
-   if(cmd==='list_models')return {whisper:[{id:'small',path:'/mock/stt',installed:true}],parakeet:[],diarization:[],privacy:[{id:"qwen3-fast",installed:true,name:"Qwen",size:"1 GB"}]};
+   if(cmd==='list_models')return {whisper:[{id:'small',path:'/mock/stt',installed:true}],parakeet:[],diarization:[],privacy:mobile?[{id:'gliner-pii-small-int8',installed:true,name:'GLiNER PII Small',size:'82.7 MB'}]:[{id:"qwen3-fast",installed:true,name:"Qwen",size:"1 GB"}]};
    if(cmd==='diarization_available')return false;
    if(cmd==='get_privacy_session')return structuredClone(session);
    if(cmd==='import_private_document'){
