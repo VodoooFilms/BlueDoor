@@ -50,7 +50,7 @@ llama-cpp-2 = { version = "=0.1.156", default-features = false, features = ["dyn
 # runtime backend discovery, no extra .so files to package, and a single C++
 # runtime baked into the APK.
 [target.'cfg(target_os = "android")'.dependencies]
-jni = "0.21"
+jni = "0.22"
 tokenizers = { version = "=0.23.2", default-features = false, features = ["fancy-regex"] }
 llama-cpp-2 = { version = "=0.1.156", default-features = false, features = ["android-static-stdcxx"] }
 
