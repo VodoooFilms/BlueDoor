@@ -37,6 +37,8 @@ LICENSE_FALLBACKS = {
     "objc2-exception-helper": "objc2",
     "objc2-foundation": "objc2",
     "objc2-io-surface": "objc2",
+    "objc2-quartz-core": "objc2",
+    "objc2-uniform-type-identifiers": "objc2",
     "objc2-web-kit": "objc2",
     "selectors": "selectors",
     "unic-char-property": "unic",
