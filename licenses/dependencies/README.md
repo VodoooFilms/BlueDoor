@@ -8,6 +8,7 @@ has no standalone license or notice file.
 | Directory | Packages | Upstream revision |
 |---|---|---|
 | `alloc-stdlib` | alloc-stdlib 0.2.4 | dropbox/rust-alloc-no-stdlib `ae42d22078b98549e987d2f03d12df7b984fde47` |
+| `bitcoin_hashes` | bitcoin_hashes 0.14.101 | rust-bitcoin/rust-bitcoin `a010f1e9fd7752ee5e7ca60a909d32a58e0d3297` (tag `bitcoin_hashes-0.14.101`; crates.io archive omits the CC0-1.0 text) |
 | `adobe-cmap-parser` | adobe-cmap-parser 0.4.1 | jrmuizel/adobe-cmap-parser; the upstream repository and crates.io archive publish no standalone license file, so the standard MIT text is recorded for the SPDX expression declared in the crate's Cargo.toml (see NOTICE) |
 | `objc2` | block2, dispatch2 and objc2 family | madsmtm/objc2 `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`; older locked crates use the same project grant |
 | `defmt` | defmt-parser 1.0.0 | knurling-rs/defmt `4a8cdb44891ed57b8ff5a023b6bec7137c48708f` |
