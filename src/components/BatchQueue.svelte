@@ -111,7 +111,7 @@
     {#if c.mode==="prepare"||c.mode==="list"}
       <div class="batch-file-list">
         {#each c.view?.items??[] as item (item.id)}
-          <div class="batch-file" class:current={item.id===c.view?.active}>
+          <div class={["batch-file", item.id===c.view?.active && "current"]}>
             {#if c.mode==="prepare"}<label><input type="checkbox" value={item.id} bind:group={c.selected} disabled={item.status==="error"||c.working}/><span>{item.fileName}</span></label>
             {:else}<button class="batch-file-name" disabled={c.locked||dirty||!item.sessionId} onclick={()=>c.select(item.id)}><Icon name="document" size={18}/><span>{item.fileName}</span></button>{/if}
             <span class="batch-file-status">{status(item)}</span>
@@ -122,7 +122,7 @@
     {/if}
     {#if c.error}<p role="alert">{p(c.error)}</p>{/if}
     {#if c.mode==="prepare"}<p class="batch-selection-count">{p("{0} seleccionados").replace("{0}",String(c.selected.length))}</p>{/if}
-    <div class="batch-dialog-actions" class:long-actions={c.mode==="export"||c.mode==="aliasChange"||c.mode==="list"}>
+    <div class={["batch-dialog-actions", (c.mode==="export"||c.mode==="aliasChange"||c.mode==="list") && "long-actions"]}>
       {#if c.mode==="aliasChange"}<button onclick={()=>c.cancelAliasChange()} disabled={c.working}><Icon name="close" size={18}/>{p("Cancelar")}</button><button class="primary" onclick={()=>c.confirmAliasChange()} disabled={c.working}><Icon name="check" size={18}/>{p(aliasMerge?"Confirmar unión":"Actualizar documentos")}</button>
       {:else if c.mode==="aliases"}<button onclick={cancelDialog} disabled={c.working}><Icon name="check" size={18}/>{p("Listo")}</button>
       {:else if c.mode==="prepare"}<button onclick={cancelDialog} disabled={c.working}><Icon name="close" size={18}/>{p("Cancelar")}</button><button class="primary" onclick={()=>c.start(modelId())} disabled={!c.selected.length||c.working}><Icon name="search" size={18}/><span>{p("Detectar")}</span></button>

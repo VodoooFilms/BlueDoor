@@ -344,7 +344,7 @@
   </div>
 {/snippet}
 
-<section class="privacy-workflow" aria-label="Private Legal" use:enterView={`${session?.id ?? "welcome"}:${editing}:${mapOpen}`}>
+<section class="privacy-workflow" aria-label="Private Legal" {@attach enterView(`${session?.id ?? "welcome"}:${editing}:${mapOpen}`)}>
   <SaveNotice sequence={saveSequence} />
   <BatchQueue controller={batch} modelId={() => privacyModel(mobile)} dirty={batchDirty}/>
 
@@ -413,7 +413,7 @@
         </section>
     {/if}
     {#if editing && !session.layoutAvailable}<button class="secondary" onclick={() => compareOriginal = !compareOriginal} aria-label={p(compareOriginal ? "Ver copia protegida" : "Ver original extraído")} title={p(compareOriginal ? "Ver copia protegida" : "Ver original extraído")}><Icon name={compareOriginal ? "shield" : "eye"} size={20} /><span>{p(compareOriginal ? "Ver copia protegida" : "Ver original extraído")}</span></button>{/if}
-    <div class="document-surface" class:hidden={mapOpen || batch.running}>
+    <div class={["document-surface", (mapOpen || batch.running) && "hidden"]}>
     {#if (session.layoutAvailable || (hasMobileSource && !showExtracted)) && !mapOpen}
       <div class="workspace-zoom-row">{@render editorZoom()}</div>
     {/if}
@@ -447,7 +447,7 @@
     {#if !batch.running}
     <div class="welcome blue-import-screen">
       <h2 class="sr-only">{p("Lo privado permanece aquí.")}</h2>
-      <button bind:this={importZone} class="welcome-import" class:dragging-document={draggingDocument} aria-label={p("Importar documento")} title={p("Importar documento")} onclick={() => importDocument()} disabled={(!!busy || batch.locked) || !!batch.view}>
+      <button bind:this={importZone} class={["welcome-import", draggingDocument && "dragging-document"]} aria-label={p("Importar documento")} title={p("Importar documento")} onclick={() => importDocument()} disabled={(!!busy || batch.locked) || !!batch.view}>
         <img class="blue-secondary import-art" src={importArt} alt="" />
         <span class="import-action"><Icon name="upload" size={26} /><span>{p(draggingDocument ? "Suelta el documento aquí" : "Seleccionar archivo")}</span></span>
       </button>

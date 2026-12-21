@@ -423,10 +423,10 @@
   <span class="processing-elapsed">{formatDuration(transcriptionSeconds)}</span>
   <div class="processing-track" role="progressbar" aria-label={t.transcribing} aria-busy="true"><span></span></div>
 </dialog>
-<section class="recorder" class:voice-mobile={mobile}>
+<section class={["recorder", mobile && "voice-mobile"]}>
   <!-- Historial: columna izquierda desplegable -->
   {#if !mobile}
-  <aside class="history" class:collapsed={!historyOpen}>
+  <aside class={["history", !historyOpen && "collapsed"]}>
     {#if historyOpen}
       <div class="history-head">
         <span class="history-title" title={t.history}><Icon name="history" size={21} /><span class="sr-only">{t.history}</span></span>
@@ -438,8 +438,7 @@
         <div class="history-list">
           {#each transcripts as tr (tr.id)}
             <div
-              class="history-item"
-              class:active={activeTranscript?.id === tr.id}
+              class={["history-item", activeTranscript?.id === tr.id && "active"]}
               role="button"
               tabindex="0"
               onclick={() => onSelect(tr)}
@@ -474,9 +473,7 @@
   <!-- Panel del micrófono: círculo central + texto de estado -->
   <div class="mic-panel">
     <div
-      class="mic-btn"
-      class:recording={recStatus === "recording"}
-      class:busy={transcribing}
+      class={["mic-btn", recStatus === "recording" && "recording", transcribing && "busy"]}
       role="button"
       tabindex="0"
       aria-label={recStatus === "recording" ? (t.langLabel === "ES" ? "Transcribir" : "Transcribe") : t.recordTitle}
@@ -490,7 +487,7 @@
           <!-- Un solo contenedor con la GEOMETRÍA del círculo del mic (mismo
                hueco, mismo anillo, mismo fondo): el mic se funde al orb animado
                y vuelve, sin sustituir elementos ni cambiar tamaño. -->
-          <span class="orb-window" class:recording={recStatus === "recording"} bind:this={orbEl}>
+          <span class={["orb-window", recStatus === "recording" && "recording"]} bind:this={orbEl}>
             <span class="orb-visuals">
               <span class="orb-g1"></span>
               <span class="orb-g2"></span>
@@ -582,9 +579,9 @@
         <Icon name="shield" size={22} />
         <div class="local-model-line sr-only">
           <span class="lm-label">{t.localModels}</span>
-          <span class="lm-item" class:on={recStatus === "recording" || recStatus === "transcribing" || importing}>Whisper · {modelInfo.whisper}</span>
+          <span class={["lm-item", (recStatus === "recording" || recStatus === "transcribing" || importing) && "on"]}>Whisper · {modelInfo.whisper}</span>
           <span class="lm-separator">·</span>
-          <span class="lm-item nemotron-item" class:on={nemotronActive}>NVIDIA Nemotron 3</span>
+          <span class={["lm-item nemotron-item", nemotronActive && "on"]}>NVIDIA Nemotron 3</span>
         </div>
       </div>
       {/if}

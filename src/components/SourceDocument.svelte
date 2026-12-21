@@ -19,7 +19,7 @@
     return () => { disposed = true; };
   });
 </script>
-<section use:pinchDocument={{ getZoom: () => fitWidth ? 100 : zoom, setZoom: value => { fitWidth = false; zoom = value; }, viewerSelector: ".source-page", pageSelector: ".source-image" }} class="source-document" aria-label="PDF o imagen original">
+<section {@attach pinchDocument({ getZoom: () => fitWidth ? 100 : zoom, setZoom: value => { fitWidth = false; zoom = value; }, viewerSelector: ".source-page", pageSelector: ".source-image" })} class="source-document" aria-label="PDF o imagen original">
   <strong>Original · sin modificar</strong>
   <div class="source-controls">
     <button aria-label="Página anterior" title="Página anterior" disabled={page === 0 || loading} onclick={() => page--}><Icon name="chevron" /></button>
