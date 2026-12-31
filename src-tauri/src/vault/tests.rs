@@ -33,9 +33,9 @@ fn new_vault(dir: &Path) -> (KeyFile, MasterKey, String) {
     create_vault(dir, "frase-de-paso-larga", KdfParams::fast()).unwrap()
 }
 
-fn build_backup(dir: &Path) -> Result<Vec<u8>, String> {
+fn build_backup(dir: &Path, master: &MasterKey) -> Result<Vec<u8>, String> {
     let mut out = Vec::new();
-    write_backup(dir, &mut out)?;
+    write_backup(dir, &mut out, master)?;
     Ok(out)
 }
 
@@ -49,7 +49,7 @@ fn entry_round_trip_hides_title_and_content() {
         &master,
         Path::new("/tmp/Contrato Maria Ejemplo.pdf"),
         None,
-        plaintext.clone(),
+        &plaintext,
     )
     .unwrap();
 
@@ -80,30 +80,9 @@ fn entry_round_trip_hides_title_and_content() {
 fn imported_files_are_classified_by_extension() {
     let (_holder, dir) = scratch();
     let (_key, master, _phrase) = new_vault(&dir);
-    let audio = store_entry(
-        &dir,
-        &master,
-        Path::new("/tmp/voz.m4a"),
-        None,
-        b"a".to_vec(),
-    )
-    .unwrap();
-    let map = store_entry(
-        &dir,
-        &master,
-        Path::new("/tmp/alias.json"),
-        None,
-        b"{}".to_vec(),
-    )
-    .unwrap();
-    let document = store_entry(
-        &dir,
-        &master,
-        Path::new("/tmp/notas.pdf"),
-        None,
-        b"d".to_vec(),
-    )
-    .unwrap();
+    let audio = store_entry(&dir, &master, Path::new("/tmp/voz.m4a"), None, b"a").unwrap();
+    let map = store_entry(&dir, &master, Path::new("/tmp/alias.json"), None, b"{}").unwrap();
+    let document = store_entry(&dir, &master, Path::new("/tmp/notas.pdf"), None, b"d").unwrap();
     assert_eq!(audio.kind, "audio");
     assert_eq!(map.kind, "map");
     assert_eq!(map.mime, "application/json");
@@ -138,7 +117,7 @@ fn tampered_ciphertext_is_rejected() {
         &master,
         Path::new("/tmp/notas.txt"),
         Some("Notas".to_string()),
-        b"contenido reservado".to_vec(),
+        b"contenido reservado",
     )
     .unwrap();
 
@@ -159,22 +138,8 @@ fn tampered_ciphertext_is_rejected() {
 fn entry_header_from_another_id_is_rejected() {
     let (_holder, dir) = scratch();
     let (_key, master, _phrase) = new_vault(&dir);
-    let first = store_entry(
-        &dir,
-        &master,
-        Path::new("/tmp/a.pdf"),
-        None,
-        b"primero".to_vec(),
-    )
-    .unwrap();
-    let second = store_entry(
-        &dir,
-        &master,
-        Path::new("/tmp/b.pdf"),
-        None,
-        b"segundo".to_vec(),
-    )
-    .unwrap();
+    let first = store_entry(&dir, &master, Path::new("/tmp/a.pdf"), None, b"primero").unwrap();
+    let second = store_entry(&dir, &master, Path::new("/tmp/b.pdf"), None, b"segundo").unwrap();
 
     // Se copia el criptograma de la segunda entrada sobre el nombre de la
     // primera: la cabecera lleva el id como AAD y no debe abrir.
@@ -194,7 +159,7 @@ fn deleting_an_entry_removes_its_ciphertext() {
         &master,
         Path::new("/tmp/borrar.pdf"),
         None,
-        b"efimero".to_vec(),
+        b"efimero",
     )
     .unwrap();
     let path = dir.join("entries").join(format!("{}.bde", entry.id));
@@ -217,20 +182,13 @@ fn backup_restores_every_entry_in_a_fresh_directory() {
         &master,
         Path::new("/tmp/uno.pdf"),
         None,
-        b"documento uno".to_vec(),
+        b"documento uno",
     )
     .unwrap();
-    let second = store_entry(
-        &dir,
-        &master,
-        Path::new("/tmp/dos.m4a"),
-        None,
-        b"audio dos".to_vec(),
-    )
-    .unwrap();
+    let second = store_entry(&dir, &master, Path::new("/tmp/dos.m4a"), None, b"audio dos").unwrap();
 
     let archive = dir.parent().unwrap().join("copia.bluedoor");
-    std::fs::write(&archive, build_backup(&dir).unwrap()).unwrap();
+    std::fs::write(&archive, build_backup(&dir, &master).unwrap()).unwrap();
 
     let restored_dir = dir.parent().unwrap().join("restaurado");
     let restored = restore_backup(&restored_dir, &archive, "frase-de-paso-larga").unwrap();
@@ -291,9 +249,9 @@ fn import_rejects_empty_and_oversized_files_before_reading_them() {
 fn restore_with_a_wrong_secret_leaves_the_vault_untouched() {
     let (_holder, dir) = scratch();
     let (_key, master, _phrase) = new_vault(&dir);
-    store_entry(&dir, &master, Path::new("/tmp/a.pdf"), None, b"a".to_vec()).unwrap();
+    store_entry(&dir, &master, Path::new("/tmp/a.pdf"), None, b"a").unwrap();
     let archive = dir.parent().unwrap().join("copia.bluedoor");
-    std::fs::write(&archive, build_backup(&dir).unwrap()).unwrap();
+    std::fs::write(&archive, build_backup(&dir, &master).unwrap()).unwrap();
 
     let target = dir.parent().unwrap().join("otro");
     let before = std::fs::read(dir.join(INDEX_FILE)).unwrap();
@@ -375,4 +333,174 @@ fn key_file_never_contains_the_master_key_in_clear() {
     let raw = all_bytes(&dir);
     assert!(!contains(&raw, &master[..]));
     assert!(!contains(&raw, phrase.as_bytes()));
+}
+
+#[test]
+fn deleted_entry_orphan_cannot_be_decrypted_without_the_manifest_key_slot() {
+    let (_holder, dir) = scratch();
+    let (_key, master, _phrase) = new_vault(&dir);
+    let entry = store_entry(
+        &dir,
+        &master,
+        Path::new("/tmp/confidencial.pdf"),
+        None,
+        b"contenido que debe desaparecer",
+    )
+    .unwrap();
+    let path = dir.join("entries").join(format!("{}.bde", entry.id));
+    let orphan = std::fs::read(&path).unwrap();
+    let mut manifest = load_manifest(&dir, &master).unwrap();
+    let slot = manifest.entry_keys.get(&entry.id).unwrap().clone();
+    assert!(parse_entry(&orphan, &master, &entry.id, Some(&slot)).is_ok());
+
+    // La cabecera v2 no contiene la DEK envuelta (48 B) ni su nonce (24 B).
+    let header_end = MAGIC_ENTRY.len() + 2 + entry.id.len() + NONCE_LEN + 8;
+    assert_eq!(
+        orphan.len() - header_end,
+        b"contenido que debe desaparecer".len() + TAG_LEN
+    );
+    assert!(!contains(&orphan, &decode(&slot.wrapped).unwrap()));
+
+    // Borrar la entrada del índice (incluso si el .bde sobreviviera como huérfano).
+    manifest.entries.retain(|item| item.id != entry.id);
+    manifest.entry_keys.remove(&entry.id);
+    save_manifest(&dir, &master, &manifest).unwrap();
+    assert!(parse_entry(&orphan, &master, &entry.id, None).is_err());
+    assert!(read_entry_file(&dir, &master, &entry.id).is_err());
+}
+
+#[test]
+fn legacy_v1_entry_still_opens_for_existing_vaults() {
+    let (_holder, dir) = scratch();
+    let (_key, master, _phrase) = new_vault(&dir);
+    let id = uuid::Uuid::new_v4().to_string();
+    let plaintext = b"entrada creada con el formato 1";
+    let dek = random_master_key();
+    let dek_nonce = [7u8; NONCE_LEN];
+    let wrapped_dek = cipher(&master[..])
+        .unwrap()
+        .encrypt(
+            XNonce::from_slice(&dek_nonce),
+            Payload {
+                msg: &dek[..],
+                aad: &entry_aad(&id),
+            },
+        )
+        .unwrap();
+    let (body_nonce, body) = seal(
+        &dek[..],
+        &body_aad(&id, &dek_nonce, &wrapped_dek),
+        plaintext,
+    )
+    .unwrap();
+    let mut bytes = Vec::new();
+    bytes.extend_from_slice(MAGIC_ENTRY);
+    bytes.push(ENTRY_VERSION_1);
+    bytes.push(SUITE_XCHACHA20_POLY1305);
+    bytes.extend_from_slice(id.as_bytes());
+    bytes.extend_from_slice(&dek_nonce);
+    bytes.extend_from_slice(&wrapped_dek);
+    bytes.extend_from_slice(&body_nonce);
+    bytes.extend_from_slice(&(plaintext.len() as u64).to_le_bytes());
+    bytes.extend_from_slice(&body);
+    std::fs::write(dir.join("entries").join(format!("{id}.bde")), &bytes).unwrap();
+
+    let mut manifest = load_manifest(&dir, &master).unwrap();
+    manifest.entries.push(VaultEntry {
+        id: id.clone(),
+        title: "Antigua".into(),
+        kind: "document".into(),
+        mime: "text/plain".into(),
+        size: plaintext.len() as u64,
+        created_at: now_iso(),
+        description: String::new(),
+        sha256: sha256_hex(plaintext),
+    });
+    save_manifest(&dir, &master, &manifest).unwrap();
+    assert_eq!(read_entry_file(&dir, &master, &id).unwrap(), plaintext);
+}
+
+#[test]
+fn password_and_recovery_slots_use_distinct_salts() {
+    let (_holder, dir) = scratch();
+    let (_key, _master, _phrase) = new_vault(&dir);
+    let key_file = read_key_file(&dir).unwrap();
+    assert_ne!(key_file.password.kdf.salt, key_file.recovery.kdf.salt);
+    assert_eq!(decode(&key_file.password.kdf.salt).unwrap().len(), 16);
+    assert_eq!(decode(&key_file.recovery.kdf.salt).unwrap().len(), 16);
+}
+
+#[test]
+fn status_polling_does_not_extend_autolock() {
+    let state = VaultState::default();
+    state.store(random_master_key()).unwrap();
+    {
+        let mut inner = state.inner.lock().unwrap();
+        inner.last_activity = Instant::now() - AUTO_LOCK - Duration::from_secs(1);
+    }
+    assert!(!state.is_unlocked());
+    assert!(state.unlocked().is_none());
+    assert!(state.require().is_err());
+    assert!(state.inner.lock().unwrap().master.is_none());
+
+    state.store(random_master_key()).unwrap();
+    assert!(state.require_active().is_ok());
+}
+
+#[test]
+fn backup_mac_rejects_tampered_framing_and_trailer() {
+    let (_holder, dir) = scratch();
+    let (_key, master, _phrase) = new_vault(&dir);
+    store_entry(&dir, &master, Path::new("/tmp/a.pdf"), None, b"contenido").unwrap();
+    let archive = dir.parent().unwrap().join("copia.bluedoor");
+    let bytes = build_backup(&dir, &master).unwrap();
+
+    let mut framing = bytes.clone();
+    framing[BACKUP_HEADER_LEN - 1] ^= 0x01; // cuenta de miembros
+    std::fs::write(&archive, &framing).unwrap();
+    let target = dir.parent().unwrap().join("restaurado-a");
+    let error = restore_backup(&target, &archive, "frase-de-paso-larga").unwrap_err();
+    assert!(
+        error.contains("alterada") || error.contains("dañada"),
+        "{error}"
+    );
+    assert!(!target.join(KEY_FILE).exists());
+
+    let mut trailer = bytes;
+    let last = trailer.len() - 1;
+    trailer[last] ^= 0x01;
+    std::fs::write(&archive, &trailer).unwrap();
+    let target = dir.parent().unwrap().join("restaurado-b");
+    assert!(restore_backup(&target, &archive, "frase-de-paso-larga").is_err());
+    assert!(!target.join(KEY_FILE).exists());
+}
+
+#[test]
+fn repeated_failed_unlocks_trigger_throttle() {
+    let state = VaultState::default();
+    for _ in 0..MAX_FAILED_UNLOCKS {
+        assert!(state.check_throttle().is_ok());
+        state.note_failed_unlock();
+    }
+    let error = state.check_throttle().unwrap_err();
+    assert!(error.contains("Demasiados intentos"), "{error}");
+}
+
+#[test]
+fn backup_rejects_entry_names_that_are_not_uuids() {
+    let (_holder, dir) = scratch();
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut bytes = Vec::new();
+    bytes.extend_from_slice(MAGIC_BACKUP);
+    bytes.push(FORMAT_VERSION);
+    bytes.extend_from_slice(&1u32.to_le_bytes());
+    let name = b"entries/arbitrario.bde";
+    bytes.extend_from_slice(&(name.len() as u16).to_le_bytes());
+    bytes.extend_from_slice(name);
+    bytes.extend_from_slice(&4u64.to_le_bytes());
+    bytes.extend_from_slice(b"evil");
+    let archive = dir.parent().unwrap().join("maliciosa.bluedoor");
+    std::fs::write(&archive, &bytes).unwrap();
+    let error = read_backup_metadata(&archive).unwrap_err();
+    assert!(error.contains("rutas no permitidas"), "{error}");
 }

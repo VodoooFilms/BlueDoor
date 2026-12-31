@@ -259,7 +259,7 @@ const ENGLISH: Record<string, string> = {
   "Exportando PDF con formato original…": "Exporting PDF in its original layout…",
   "PDF guardado con el formato original.": "PDF saved in its original layout.",
   "Bienvenido a": "Welcome to",
-  "Prepara y protege documentos y audio localmente de manera privada antes de enviarlos al servidor.": "Prepare and protect documents and audio privately on your device before sending them to the server.",
+  "Prepara y protege documentos y audio localmente de manera privada antes de compartirlos.": "Prepare and protect documents and audio privately on your device before sharing them.",
   "Cerrar bienvenida": "Close welcome",
   "Acerca de Bluedoor": "About Bluedoor",
   "Comprobando modelos…": "Checking models…",

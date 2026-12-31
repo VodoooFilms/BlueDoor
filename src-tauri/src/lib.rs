@@ -69,6 +69,12 @@ pub fn run() {
                     let _ = state.authorize_document_path(path);
                 }
             }
+            // Al perder foco o suspender el equipo, la VMK se retira de memoria
+            // sin depender de que el renderer envíe `vault_lock`.
+            #[cfg(not(target_os = "android"))]
+            if let tauri::WindowEvent::Focused(false) = event {
+                window.app_handle().state::<vault::VaultState>().lock();
+            }
         })
         .manage(app_state)
         .manage(llm::LlmState::default())

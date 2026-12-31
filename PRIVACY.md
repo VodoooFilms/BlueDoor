@@ -9,7 +9,7 @@ online service processes it under its own terms and privacy settings.
 
 ## Private AI documents
 
-Documents imported into Private AI are read and analyzed locally by Qwen3. The original, entity map and sanitized text remain in memory for the session; they are not added to the transcript history or written to a document database. Closing the app discards this session. The user's source file remains on disk. The preview is local and sends nothing; it contains only sanitized text and a schema version, with no filename or entity map.
+Documents imported into Private AI are read and analyzed locally by Qwen3. The original, entity map and sanitized text remain in memory for the session; they are not added to the transcript history or written to a document database. Closing the app discards this session. The user's source file remains on disk. The outbound preview is local and sends nothing; it contains only sanitized text and a schema version, with no filename or entity map. The on-screen layout preview, by contrast, renders page images inside the app's own WebView so you can compare the original against the proposed redactions; those images never leave the device.
 
 Pseudonymization is not an anonymity guarantee. Human review and deterministic pattern checks are mandatory for the preview, but both the model and the checks can miss information or indirect clues. PDF/DOCX extraction and on-device OCR may be incomplete or misread sensitive details. Memory can remain in operating-system swap or dumps; this demo does not implement memory encryption or secure erasure. See `PRIVATE_AI.md` for limits.
 
@@ -37,11 +37,14 @@ Exports to PDF are validated in the application process, not in the interface: t
   `huggingface.co` and its download/CDN infrastructure. Requests disclose connection metadata such as IP address and the model requested; they do not include your audio, transcripts or documents. Qwen3 weights are also fetched from pinned commits on `huggingface.co` as immutable public files, with no document content in the request. Model files are stored in
   `~/Library/Application Support/com.bluedoor.desktop/models/`.
 - **Browser navigation**: pressing **Send to GPT** opens the fixed address
-  `https://chatgpt.com/`. The browser makes its own network requests and may use
-  your existing ChatGPT session. Bluedoor supplies no document, title, file path
-  or text to this command. Attaching an exported PDF remains a manual action.
+  `https://chatgpt.com/`, and the support/documentation links open `https://github.com/VodoooFilms/Bluedoor`
+  or `https://www.prompthea.com/support/bluedoor?lang={es|en}`. The browser makes its own network
+  requests and may use your existing session. Bluedoor supplies no document, title, file path
+  or text to these commands. Attaching an exported PDF remains a manual action.
 - No telemetry, analytics, application accounts or crash reporters are configured
   in Bluedoor. Its local processing workflows do not send document content to a server.
+  Model downloads allow HTTPS redirects to CDN hosts; SHA-256 and exact size are still
+  verified before any weight is loaded.
 
 ## Permissions the app may ask for
 
@@ -88,12 +91,16 @@ repository owner.
 
 ## Android permissions and diagnostics
 
-The Android source manifest retains only `android.permission.INTERNET` for
-explicit model downloads, with pinned revisions and SHA-256 checks. No document
-content is sent. Android does not provide the desktop Tauri filesystem sandbox;
-files are selected through the system picker and shared through scoped content
-URIs/FileProvider. No storage-wide, camera, microphone, contacts or location
-permission is requested by this Android document workflow.
+The Android source manifest declares `android.permission.INTERNET` for explicit
+model downloads and, in the audio preview, `RECORD_AUDIO` and
+`MODIFY_AUDIO_SETTINGS` for local microphone recording. Model weights are pinned
+by SHA-256 and exact size (Vosk URLs by checksum; Hugging Face URLs also by commit).
+No document or audio content is sent. Android does not provide the desktop Tauri
+filesystem sandbox; files are selected through the system picker and shared through
+scoped content URIs/FileProvider. No storage-wide, camera, contacts or location
+permission is requested. ML Kit's on-device OCR still relies on Google Play
+services to provision its text-recognition model, an external trust dependency
+that currently blocks F-Droid inclusion.
 
 The merged manifest also contains AndroidX's signature-only
 `com.bluedoor.desktop.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which prevents

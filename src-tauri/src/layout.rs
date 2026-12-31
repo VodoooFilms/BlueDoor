@@ -102,24 +102,50 @@ pub(crate) fn extract(path: &Path, helper: &Path) -> Result<DocumentLayout, Stri
     // El helper lee la ruta como argumento posicional tras `--layout`: se
     // exige absoluta para que `-algo` nunca se lea como opción.
     crate::types::AppState::absolute_process_path(path)?;
-    let output = Command::new(helper)
-        .arg("--layout")
-        .arg(path)
-        .output()
-        .map_err(|_| "No se pudo obtener el formato del documento.")?;
-    if !output.status.success() {
-        return Err(String::from_utf8_lossy(&output.stderr)
-            .lines()
-            .last()
-            .unwrap_or("No se pudo obtener el formato.")
-            .chars()
-            .take(500)
-            .collect());
+    // El helper usa Vision/OCR del sistema; bajo carga intensa puede devolver
+    // una salida truncada de forma transitoria. Se reintenta una sola vez antes
+    // de fallar; un documento realmente inválido falla en ambos intentos.
+    let mut last_error = String::new();
+    for _ in 0..2 {
+        let output = Command::new(helper)
+            .arg("--layout")
+            .arg(path)
+            .output()
+            .map_err(|_| "No se pudo obtener el formato del documento.")?;
+        if !output.status.success() {
+            return Err(String::from_utf8_lossy(&output.stderr)
+                .lines()
+                .last()
+                .unwrap_or("No se pudo obtener el formato.")
+                .chars()
+                .take(500)
+                .collect());
+        }
+        match serde_json::from_slice::<DocumentLayout>(&output.stdout) {
+            Ok(document) => {
+                validate_layout(&document)?;
+                return Ok(document);
+            }
+            Err(_) => {
+                let detail: String = String::from_utf8_lossy(&output.stderr)
+                    .lines()
+                    .next_back()
+                    .unwrap_or("salida no válida")
+                    .chars()
+                    .take(200)
+                    .collect();
+                let head: String = String::from_utf8_lossy(&output.stdout)
+                    .chars()
+                    .take(80)
+                    .collect();
+                last_error = format!(
+                    "Coordenadas del documento no válidas ({} bytes): {detail} | inicio: {head}",
+                    output.stdout.len()
+                );
+            }
+        }
     }
-    let document: DocumentLayout = serde_json::from_slice(&output.stdout)
-        .map_err(|_| "Coordenadas del documento no válidas.")?;
-    validate_layout(&document)?;
-    Ok(document)
+    Err(last_error)
 }
 #[cfg(target_os = "android")]
 pub(crate) fn extract_android(path: &Path) -> Result<DocumentLayout, String> {

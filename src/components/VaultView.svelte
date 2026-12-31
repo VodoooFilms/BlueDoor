@@ -149,7 +149,7 @@
   onMount(() => {
     let disposed = false;
     let stopBackground: (() => void) | undefined;
-    const clearVisibleSecrets = () => { entries = []; selected = null; password = ''; confirmation = ''; recoveryPhrase = ''; screen = 'locked'; dialog?.close(); };
+    const clearVisibleSecrets = () => { entries = []; selected = null; password = ''; confirmation = ''; recoveryPhrase = ''; restoreSecret = ''; screen = 'locked'; dialog?.close(); };
     void listen("mobile-background", clearVisibleSecrets).then(stop => { if (disposed) stop(); else stopBackground = stop; }).catch(() => {});
     const onVisibility = () => {
       if (document.hidden && document.documentElement.classList.contains('mobile-app')) {
